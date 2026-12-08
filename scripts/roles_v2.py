@@ -12,8 +12,10 @@ Variants
   lca_no_mentioned   as lca, but pairs the model calls mentioned_only and lca calls R are dropped
                      (the paper only mentions the dataset, it does not analyse it)
 
-reuse_count (RI) = number of distinct R articles per converted accession; norm_reuse_count =
-reuse_count / time_public, recomputed for every variant exactly as in analyze.ipynb.
+reuse_count (RI) = number of distinct R articles per converted accession; recomputed for every variant.
+time_public = (reference date - release date) / 365, floored at --min-years (default: last article date
+2026-11-19 and 1 year, as decided 08.12; the frozen run used 2026-01-01 and 1 day);
+norm_reuse_count (NRI) = reuse_count / time_public.
 """
 import argparse
 import os
@@ -26,10 +28,14 @@ ap.add_argument('--lca', default='data/reuse_check/lca_full/lca_pairs.csv.gz')
 ap.add_argument('--labels', default='data/reuse_check/all/labels_all.csv.gz')
 ap.add_argument('--out', default='data/roles_v2')
 ap.add_argument('--threshold', type=float, default=0.5)
+ap.add_argument('--ref-date', default='2026-11-19', help='reference date for time_public')
+ap.add_argument('--min-years', type=float, default=1.0, help='floor of time_public in years')
 args = ap.parse_args()
 
 m = pd.read_csv(args.matrix, low_memory=False)
 n0 = len(m)
+rel = pd.to_datetime(m.repository_date, format='mixed', errors='coerce')
+m['time_public'] = ((pd.Timestamp(args.ref_date) - rel).dt.days / 365).clip(lower=args.min_years)
 key = ['pmc_ID', 'accession']
 lca = pd.read_csv(args.lca, usecols=key + ['p_generated', 's_heuristic', 's_repo_link', 's_authors', 's_llm'],
                   dtype={'pmc_ID': str, 'accession': str})

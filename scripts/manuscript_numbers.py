@@ -166,7 +166,7 @@ for spec in args.variant:
         A(f'fig6_median_RI_reused_{c}', 'Fig. 6', f'Median RI of reused datasets, {c}', float(r.reuse_count.median()))
         A(f'mean_RI_all_{c}', 'Fig. 6', f'Mean RI over all datasets, {c}', round(s.reuse_count.mean(), 2))
         A(f'fig7_median_NRI_reused_{c}', 'Fig. 7', f'Median NRI of reused datasets, {c}', round(r.norm_reuse_count.median(), 3))
-        A(f'fig7_mean_NRI_reused_{c}', 'Fig. 7', f'Mean NRI of reused datasets, {c}', round(r.norm_reuse_count.replace([np.inf, -np.inf], np.nan).mean(), 3), 'time_public = years from release to 2026-01-01, clipped at 1 day: datasets released late 2025-2026 inflate the mean (see sanity_checks.md)')
+        A(f'fig7_mean_NRI_reused_{c}', 'Fig. 7', f'Mean NRI of reused datasets, {c}', round(r.norm_reuse_count.replace([np.inf, -np.inf], np.nan).mean(), 3), 'frozen run (column frozen): time_public to 2026-01-01, floor 1 day, inflated by new datasets; roles_v2 variants: time_public to 2026-11-19, floor 1 year')
     A('fig5_reused_pooled', 'Fig. 5', 'Datasets reused >= 1 time, all classes, %', round(100 * (acc_c.reuse_count >= 1).mean(), 2))
     A('datasets_RI_ge2_pct', 'Fig. 5', 'Datasets with RI >= 2, %', round(100 * (acc_c.reuse_count >= 2).mean(), 2))
     A('datasets_RI_ge10_pct', 'Fig. 5', 'Datasets with RI >= 10, %', round(100 * (acc_c.reuse_count >= 10).mean(), 2))
