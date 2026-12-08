@@ -66,3 +66,24 @@ right, with bootstrap intervals, a probability per pair, and a check of the inde
    (one task each, so `-resume` continues after an interruption). Whether the cited GEO/SRA accession
    matches where the data were taken from (raw reads vs processed GEO tables) is decided by rules on
    the paragraphs that mention the accession, not by the model.
+
+## Numbers for the manuscript, roles v2 and sanity checks
+
+Run from the repository root after `--mode reuse_check` and the latent class check; nothing in
+`data/` or `figures/` is overwritten, new outputs go to `data/roles_v2/` and `data/manuscript_numbers/`.
+
+```bash
+# latent class model with all model labels (writes to a new folder)
+mkdir -p data/reuse_check/lca_full && (cd data/reuse_check/lca_full && \
+  ../../../.venv/bin/python ../../../scripts/reuse_check/lca.py --signals ../lca/pair_signals.csv.gz --labels-dir ../all/labels)
+.venv/bin/python scripts/roles_v2.py               # role variants: heuristic, lca (main), model, lca_no_mentioned
+.venv/bin/python scripts/manuscript_numbers.py --variant heuristic=data --variant lca=data/roles_v2/lca \
+    --variant model=data/roles_v2/model --variant lca_no_mentioned=data/roles_v2/lca_no_mentioned
+.venv/bin/python scripts/sanity_checks.py          # years, shares, consistency, NRI normalisation
+.venv/bin/python scripts/europepmc_spotcheck.py    # accession -> article counts vs Europe PMC search
+scripts/render_figures.sh lca heuristic            # figures per variant in data/roles_v2/figures_<variant>/
+.venv/bin/python scripts/annotation_sample.py      # 300 pairs for manual annotation (blind file + key)
+```
+
+`data/manuscript_numbers/manuscript_numbers.md` is the single table of every number the manuscript
+uses, one column per role variant; edit the script, not the table.
