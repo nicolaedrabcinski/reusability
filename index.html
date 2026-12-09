@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omics Data Reuse Explorer</title>
+<meta name="description" content="Explore how public GEO and SRA datasets are reused across PubMed Central publications.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#/">Omics Data Reuse Explorer</a>
+    <nav>
+      <a href="#/" data-nav="home">Overview</a>
+      <a href="#/top/MGED" data-nav="top">Top datasets</a>
+      <a href="#/about" data-nav="about">About &amp; data</a>
+    </nav>
+  </div>
+</header>
+
+<section class="search-band">
+  <div class="wrap">
+    <form id="search" autocomplete="off">
+      <label for="q" class="sr">Accession</label>
+      <input id="q" name="q" placeholder="Search a dataset by accession, e.g. GSE31210, SRP044705, PRJNA707211" spellcheck="false">
+      <button type="submit">Search</button>
+    </form>
+    <p id="search-msg" class="muted small" role="status"></p>
+  </div>
+</section>
+
+<main id="view" class="wrap" tabindex="-1"></main>
+
+<footer class="wrap muted small" id="footer"></footer>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

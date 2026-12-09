@@ -1,0 +1,10 @@
+{
+ "variant": "heuristic",
+ "ref_date": "2026-11-19",
+ "built": "2026-12-09",
+ "pairs": 591294,
+ "datasets": 230091,
+ "papers": 295637,
+ "journals": 3125,
+ "nshard": 256
+}
