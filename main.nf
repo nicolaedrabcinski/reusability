@@ -25,6 +25,10 @@ nextflow.enable.dsl = 2
  *   exist so far) ──> per-signal accuracy without manual labels + P(generated) per pair
  *   (results in params.reuse_check_dir/lca; rerun as more model labels arrive)
  *
+ * Extra analyses (--mode extra, modules/extra.nf): predictors of reuse, citations vs reuse, time to
+ *   first reuse, self-reuse, dbGaP access, journals/fields; both role variants of roles_v2
+ *   (results in params.outdir/extra/<variant>)
+ *
  * Run:     nextflow run main.nf
  *          nextflow run main.nf --mode reuse_check
  * Test:    nextflow run main.nf --limit 1
@@ -457,6 +461,8 @@ workflow REUSE_LCA {
     LCA(signals)
 }
 
+include { EXTRA } from './modules/extra.nf'
+
 workflow COLLECT {
     // 1. publications -> accessions + dates
     names = LIST_ARCHIVES().splitText { it.trim() }.filter { it }
@@ -502,7 +508,9 @@ workflow {
         REUSE_CHECK()
     } else if (params.mode == 'reuse_lca') {
         REUSE_LCA()
+    } else if (params.mode == 'extra') {
+        EXTRA()
     } else {
-        error "Unknown --mode '${params.mode}' (use collect, analyze, reuse_check or reuse_lca)"
+        error "Unknown --mode '${params.mode}' (use collect, analyze, reuse_check, reuse_lca or extra)"
     }
 }
