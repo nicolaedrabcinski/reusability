@@ -417,6 +417,7 @@ process PAIR_SIGNALS {
     path geo_names
     path sra_links
     path refine
+    path matrix
 
     output:
     path 'pair_signals.csv.gz'
@@ -424,7 +425,8 @@ process PAIR_SIGNALS {
     script:
     """
     ${params.python} ${projectDir}/scripts/reuse_check/pair_signals.py --pairs ${pairs} --geo-pairs ${geo_pairs} \\
-        --pmc-pmid ${pmids} --authors ${authors} --geo-names ${geo_names} --sra-links ${sra_links} --refine ${refine}
+        --pmc-pmid ${pmids} --authors ${authors} --geo-names ${geo_names} --sra-links ${sra_links} --refine ${refine} \\
+        --matrix ${matrix}
     """
 }
 
@@ -457,7 +459,7 @@ workflow REUSE_LCA {
 
     pmids   = PMC_TO_PMID(matrix).mix(PMC_TO_PMID_SRA(matrix)).collect()
     authors = PUBMED_AUTHORS(pmids)
-    signals = PAIR_SIGNALS(pairs, geo_pairs, pmids, authors, GEO_CONTRIBUTORS(pairs), SRA_LINKS(runs, pairs), refine)
+    signals = PAIR_SIGNALS(pairs, geo_pairs, pmids, authors, GEO_CONTRIBUTORS(pairs), SRA_LINKS(runs, pairs), refine, matrix)
     LCA(signals)
 }
 

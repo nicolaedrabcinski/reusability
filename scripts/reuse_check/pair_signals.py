@@ -25,6 +25,8 @@ ap.add_argument('--authors', required=True)
 ap.add_argument('--geo-names', required=True)
 ap.add_argument('--sra-links', required=True)
 ap.add_argument('--refine', required=True)
+ap.add_argument('--matrix', help='current metadata_matrix_filtered.csv: take the date-heuristic role (reuse_role) '
+                'from it, so s_heuristic follows the latest analyze run; pairs no longer in it are dropped')
 args = ap.parse_args()
 
 
@@ -48,6 +50,12 @@ def key_pubmed(name):       # "Lima JA", "van der Berg J"
 
 
 pairs = pd.read_csv(args.pairs, dtype=str)
+if args.matrix:
+    cur = pd.read_csv(args.matrix, dtype=str, usecols=['pmc_ID', 'accession', 'reuse_role']).drop_duplicates(['pmc_ID', 'accession'])
+    n_old = len(pairs)
+    pairs = pairs.drop(columns='reuse_role').merge(cur, on=['pmc_ID', 'accession'], how='inner')
+    print(f'--matrix: {len(pairs):,} of {n_old:,} pairs still in the matrix; '
+          f'{len(cur) - len(pairs):,} matrix pairs have no text-check pair and get no posterior')
 pmc2pmid = {}
 for f in args.pmc_pmid:
     t = pd.read_csv(f, dtype=str).fillna('')
