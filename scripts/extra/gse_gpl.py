@@ -4,7 +4,9 @@ Usage: gse_gpl.py MATRIX_OR_DATASETS_CSV OUT_CSV   (NCBI_API_KEY from the enviro
 import os, sys, time, json, urllib.request, urllib.parse
 import pandas as pd
 src, out = sys.argv[1], sys.argv[2]
-d = pd.read_csv(src, usecols=lambda c: c in ('accession', 'converted_accession', 'repository')).rename(columns={'converted_accession': 'accession'})
+d = pd.read_csv(src, usecols=lambda c: c in ('accession', 'converted_accession', 'repository'))
+if 'converted_accession' in d:  # matrix: use the canonical accession
+    d = d.drop(columns='accession', errors='ignore').rename(columns={'converted_accession': 'accession'})
 acc = d[d.repository == 'GEO'].accession.str.replace(r'^E-GEOD-', 'GSE', regex=True)
 nums = sorted({int(a[3:]) for a in acc if a.startswith('GSE') and a[3:].isdigit()})
 done = set(pd.read_csv(out).gse) if os.path.exists(out) else set()

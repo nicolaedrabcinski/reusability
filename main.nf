@@ -26,7 +26,7 @@ nextflow.enable.dsl = 2
  *   (results in params.reuse_check_dir/lca; rerun as more model labels arrive)
  *
  * Extra analyses (--mode extra, modules/extra.nf): predictors of reuse, citations vs reuse, time to
- *   first reuse, self-reuse, dbGaP access, journals/fields; both role variants of roles_v2
+ *   first reuse, self-reuse, dbGaP access, journals/fields; each role variant in params.extra_variants
  *   (results in params.outdir/extra/<variant>)
  *
  * Run:     nextflow run main.nf

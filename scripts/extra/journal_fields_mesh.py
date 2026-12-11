@@ -7,7 +7,9 @@ import pandas as pd
 p = sys.argv[1]
 f = pd.read_csv(p, dtype=str).fillna('')
 vocab = {h for s in f.broad_headings for h in s.split(';') if h}
-f['heading_source'] = f.broad_headings.map(lambda s: 'broad' if s else '')
+if 'heading_source' not in f:
+    f['heading_source'] = ''
+f.loc[(f.heading_source == '') & (f.broad_headings != ''), 'heading_source'] = 'broad'
 todo = f[(f.broad_headings == '') & (f.nlm_id != '')].nlm_id.str.replace(r'\.0$', '', regex=True).tolist()
 key = os.environ.get('NCBI_API_KEY', '')
 mesh = {}

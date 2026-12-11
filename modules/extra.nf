@@ -1,5 +1,5 @@
 /*
- * Extra reuse analyses (--mode extra), run for both role variants (heuristic, lca) of roles_v2:
+ * Extra reuse analyses (--mode extra), run for each role variant in params.extra_variants (roles_v2/<variant>):
  *   1 factors       what predicts reuse (logistic + negative binomial on RI)
  *   2 citations     citations of the generator paper vs RI (needs params.citations_dir)
  *   3 time_to_reuse Kaplan-Meier time from release to first reuse
@@ -75,6 +75,6 @@ process EXTRA_ANALYSES {
 workflow EXTRA {
     matrix = file("${params.outdir}/metadata_matrix_filtered.csv", checkIfExists: true)
     runs   = file("${params.outdir}/sra_complete_runs.csv", checkIfExists: true)
-    tables = BUILD_TABLES(Channel.of('heuristic', 'lca'), SRA_STUDY_STATS(runs), GSE_GPL(matrix))
+    tables = BUILD_TABLES(Channel.of(params.extra_variants.tokenize(',')).flatten(), SRA_STUDY_STATS(runs), GSE_GPL(matrix))
     EXTRA_ANALYSES(tables, JOURNAL_FIELDS(matrix))
 }
