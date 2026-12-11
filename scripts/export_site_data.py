@@ -54,6 +54,8 @@ ap.add_argument('--roles-dir', default='data/roles_v2')
 ap.add_argument('--out', default='site/data')
 ap.add_argument('--ref-date', default='2026-11-19')
 ap.add_argument('--top', type=int, default=500)
+ap.add_argument('--evidence', default=None,
+                help='card_pairs.csv.gz with role_source and card_reason per pair (optional)')
 args = ap.parse_args()
 
 src = f'{args.roles_dir}/{args.variant}/metadata_matrix_filtered.csv'
@@ -63,6 +65,12 @@ cols = ['journal', 'pmc_ID', 'accession', 'converted_accession', 'repository', '
 m = pd.read_csv(src, usecols=cols, low_memory=False, dtype={'pmc_ID': str})
 m['pmc_date'] = pd.to_datetime(m.pmc_date, format='mixed', errors='coerce').dt.strftime('%Y-%m-%d')
 m['repository_date'] = pd.to_datetime(m.repository_date, format='mixed', errors='coerce').dt.strftime('%Y-%m-%d')
+reasons = []
+if args.evidence:
+    ev = pd.read_csv(args.evidence, usecols=['pmc_ID', 'accession', 'role_source', 'card_reason'], dtype={'pmc_ID': str})
+    m = m.merge(ev, on=['pmc_ID', 'accession'], how='left', validate='many_to_one')
+    reasons = sorted(m.card_reason.dropna().unique())
+    m['reason_i'] = m.card_reason.map({r: i for i, r in enumerate(reasons)})
 os.makedirs(f'{args.out}/shards', exist_ok=True)
 os.makedirs(f'{args.out}/top', exist_ok=True)
 
@@ -83,6 +91,9 @@ for a, g in papers.groupby('converted_accession', sort=False):
            'ri': int(r.ri), 'nri': num(r.nri, 3), 'y': num(r.yrs, 2),
            'p': [[p, clean(j), clean(d), role] for p, j, d, role in
                  zip(g.pmc_ID, g.journal, g.pmc_date, g.reuse_role)]}
+    if reasons:
+        for row, src, ri in zip(rec['p'], g.role_source, g.reason_i):
+            row += [clean(src), None if pd.isna(ri) else int(ri)]
     al = sorted(set(g.accession) - {a})
     if al:
         rec['a'] = al
@@ -139,7 +150,7 @@ with open(f'{args.out}/stats.json', 'w') as f:
 
 meta = {'variant': args.variant, 'ref_date': args.ref_date, 'built': dt.date.today().isoformat(),
         'pairs': int(len(m)), 'datasets': int(len(acc)), 'papers': int(m.pmc_ID.nunique()),
-        'journals': int(m.journal.nunique()), 'nshard': NSHARD}
+        'journals': int(m.journal.nunique()), 'nshard': NSHARD, 'reasons': reasons}
 with open(f'{args.out}/meta.json', 'w') as f:
     json.dump(meta, f, indent=1)
 

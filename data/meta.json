@@ -1,10 +1,24 @@
 {
- "variant": "heuristic",
+ "variant": "cards",
  "ref_date": "2026-11-19",
- "built": "2026-12-09",
- "pairs": 591294,
- "datasets": 230091,
- "papers": 295637,
- "journals": 3125,
- "nshard": 256
+ "built": "2026-12-11",
+ "pairs": 608300,
+ "datasets": 243546,
+ "papers": 304940,
+ "journals": 3194,
+ "nshard": 256,
+ "reasons": [
+  "card cites another paper; no shared people/institution",
+  "card cites another paper; same lab or unknown, < 12 mo (companion?)",
+  "card cites another paper; submitter unknown, released >= 12 mo before",
+  "card cites earlier paper of same lab (>= 12 mo before)",
+  "card cites this paper",
+  "no card",
+  "no citation on card; dataset public after the paper",
+  "no citation on card; inconclusive (close dates, company submitter or no submitter)",
+  "no citation on card; other institution, >= 36 mo before",
+  "no citation on card; other people, released >= 3 mo before",
+  "no citation on card; same lab but > 36 mo before",
+  "no citation on card; same people/institution, gap <= 36 mo"
+ ]
 }

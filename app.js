@@ -9,6 +9,20 @@ const CLASS_INFO = {
   WGSRA: 'SRA, other raw reads (WGS, amplicon, etc.)',
 };
 const LAST_FULL_YEAR = 2025;
+const REASONS = {
+  'card cites this paper': 'Repository record cites this paper',
+  'card cites another paper; no shared people/institution': 'Record cites another paper; no shared authors or institution',
+  'card cites another paper; same lab or unknown, < 12 mo (companion?)': 'Record cites another paper from the same lab within 12 months (companion paper)',
+  'card cites another paper; submitter unknown, released >= 12 mo before': 'Record cites another paper; released at least 12 months earlier',
+  'card cites earlier paper of same lab (>= 12 mo before)': 'Record cites an earlier paper of the same lab (lab reusing its own data)',
+  'no card': 'No repository record found',
+  'no citation on card; dataset public after the paper': 'Dataset released after the paper',
+  'no citation on card; inconclusive (close dates, company submitter or no submitter)': 'Record inconclusive',
+  'no citation on card; other institution, >= 36 mo before': 'Submitted by another institution at least 3 years earlier',
+  'no citation on card; other people, released >= 3 mo before': 'Submitted by other people at least 3 months earlier',
+  'no citation on card; same lab but > 36 mo before': 'Same lab, but released more than 3 years earlier',
+  'no citation on card; same people/institution, gap <= 36 mo': 'Submitted by the same authors or institution within 3 years',
+};
 const PAGE = 50;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -181,6 +195,14 @@ function pagedTable(container, { columns, rows, rowClass }) {
   draw();
 }
 
+function evidence(p, meta) {
+  const raw = p[5] == null ? null : meta.reasons[p[5]];
+  const txt = raw == null ? '' : (REASONS[raw] || raw);
+  if (p[4] === 'lca') return `<span class="small muted">${esc(txt ? txt + '; ' : '')}role from text model</span>`;
+  if (p[4] === 'card') return `<span class="small">${esc(txt)}</span>`;
+  return '<span class="small muted">—</span>';
+}
+
 /* ---------- views ---------- */
 async function viewHome() {
   const [meta, stats] = await Promise.all([getJSON('data/meta.json'), getJSON('data/stats.json')]);
@@ -290,6 +312,8 @@ async function viewDataset(acc) {
     for (let y = lo; y <= hi; y++) data.push({ label: String(y), value: ys.filter(v => v === y).length });
     barChart($('#c-ds'), data, { height: 180, yLabel: 'reusing publications', xEvery: data.length > 14 ? 2 : 1 });
   }
+  const meta = await getJSON('data/meta.json');
+  const hasEv = (meta.reasons || []).length > 0;
   let role = 'all';
   const draw = () => {
     const q = $('#jf').value.trim().toLowerCase();
@@ -302,6 +326,7 @@ async function viewDataset(acc) {
         { h: 'Publication', f: p => `<a href="${pmcLink(p[0])}" target="_blank" rel="noopener">${esc(p[0])}</a>` },
         { h: 'Journal', f: p => esc(p[1] || '—') },
         { h: 'Date', f: p => esc(p[2] || '—'), r: true },
+        ...(hasEv ? [{ h: 'Evidence', f: p => evidence(p, meta) }] : []),
       ],
     });
   };
@@ -361,6 +386,12 @@ async function viewAbout() {
       Gene Expression Omnibus (GEO) and the Sequence Read Archive (SRA). Each publication–dataset pair is labeled
       <b>generating</b> (the publication produced the dataset) or <b>reusing</b> (the publication used a dataset produced by others).
       Mentions of SRA projects, experiments, samples and runs are mapped to their SRA study.</p>
+    ${(meta.reasons || []).length ? `<h2>How roles are assigned</h2>
+    <p>For each pair we read the dataset's repository record at NCBI (GEO series, SRA study, BioProject): which publications
+      it cites, who submitted it, from which institution, and when it was released. If the record settles the question
+      (for example, it cites this paper, or it was submitted by another group years earlier) that decides the role.
+      Otherwise the role comes from a latent class model that combines the publication date, the repository link, author overlap
+      and the text around the mention. Each publication on a dataset page shows the evidence used.</p>` : ''}
     <h2>Metrics</h2>
     <p><b>Reuse index (RI)</b>: the number of independent publications that reuse the dataset.<br>
       <b>Normalized reuse index (NRI)</b>: RI divided by the number of years since the dataset was released,
